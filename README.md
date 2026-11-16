@@ -1,12 +1,13 @@
-# Wine Quality: воспроизводимый ML-проект
+# Инженерные практики в ML и анализе данных
 
-Учебный baseline для предсказания оценки качества красного вина по физико-химическим
-характеристикам. Исходные данные загружаются скриптом и не хранятся в Git.
+Общий проект для домашних заданий курса. В каждом следующем задании мы расширяем этот
+репозиторий и используем тот же датасет, если преподаватель не согласовал его замену.
+Датасет для проекта — UCI Wine Quality (red).
 
 ## Датасет
 
-UCI Wine Quality (red), 1 599 наблюдений и 11 числовых признаков; целевая переменная
-`quality` — оценка качества. Источник: [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/186/wine+quality).
+1 599 наблюдений и 11 числовых признаков; целевая переменная `quality` — оценка качества.
+Источник: [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/186/wine+quality).
 Лицензия: CC BY 4.0. Исходная публикация: Cortez et al., *Modeling wine preferences by
 data mining from physicochemical properties*, Decision Support Systems 47 (2009).
 
@@ -15,7 +16,7 @@ data mining from physicochemical properties*, Decision Support Systems 47 (2009)
 Требуются Python 3.11+ и [uv](https://docs.astral.sh/uv/).
 
 ```bash
-uv sync --all-groups
+uv sync --locked --all-groups
 uv run python -m src.get_data
 uv run pre-commit install
 uv run pre-commit run --all-files
@@ -28,10 +29,9 @@ uv run python -m src.train
 
 ## Структура
 
-- `src/get_data.py` — загрузка и проверка схемы исходных данных.
-- `src/train.py` — обучение модели и сохранение метрик.
-- `reports/hw-1.md` — отчет по первому домашнему заданию.
+- `src/` — код текущего состояния ML-проекта.
+- `reports/hw-N.md` — короткие отчеты по отдельным домашним заданиям.
+- `reports/screenshots/` — подтверждающие скриншоты из отчетов.
 
-Данные и собранные артефакты исключены из Git. Для повторного запуска достаточно выполнить
-команды выше из корня проекта. Перед сдачей выполните `uv lock` и сохраните созданный
-`uv.lock` в репозитории, чтобы зафиксировать разрешенные версии зависимостей.
+Данные и собранные артефакты исключены из Git. Каждое следующее ДЗ добавляет необходимые
+инструменты и отдельный отчет в этот общий проект.
