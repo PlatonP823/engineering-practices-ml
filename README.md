@@ -23,6 +23,18 @@ uv run pre-commit run --all-files
 uv run python -m src.train
 ```
 
+## Версионирование данных (ДЗ 2)
+
+```bash
+uv run dvc pull
+uv run dvc repro
+uv run dvc dag
+uv run dvc status
+```
+
+DVC remote `localstorage` настроен в `.dvc/config` как локальный соседний каталог. Для
+нового клона сначала выполните `uv run dvc pull`, затем при необходимости `uv run dvc repro`.
+
 Загрузчик сохраняет проверенный CSV в `data/raw/`. Обучение делит данные на train/test
 (80/20, `random_state=42`), обучает Ridge-регрессию с масштабированием признаков и
 сохраняет `artifacts/model.pkl` и `artifacts/metrics.json`. Метрики: MAE, RMSE и R².

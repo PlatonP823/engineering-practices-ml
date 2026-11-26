@@ -1,0 +1,17 @@
+stages:
+  get_data:
+    cmd: uv run python -m src.get_data
+    deps:
+      - src/get_data.py
+    outs:
+      - data/raw/winequality-red.csv
+
+  prepare:
+    cmd: uv run python -m src.prepare_data --remove-duplicates ${prepare.remove_duplicates}
+    deps:
+      - data/raw/winequality-red.csv
+      - src/prepare_data.py
+    params:
+      - prepare.remove_duplicates
+    outs:
+      - data/processed/winequality-red.csv
