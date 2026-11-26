@@ -21,7 +21,33 @@ uv run dvc status
 
 ## DVC remote
 
-Remote называется `localstorage` и указывает на соседний каталог `../engineering-practices-ml-dvc-remote`. Настройка находится в `.dvc/config`; учетные данные не используются. После `dvc push` отсутствующие DVC outputs восстанавливаются через `dvc pull`.
+Remote называется `localstorage` и указывает на соседний каталог `../engineering-practices-ml-dvc-remote`. Настройка находится в `.dvc/config`; учетные данные не используются.
+
+Проверенный вывод `dvc remote list`:
+
+```text
+localstorage    (default)
+```
+
+## DAG и состояние pipeline
+
+```text
++----------+
+| get_data |
++----------+
+     *
+     *
+     *
++---------+
+| prepare |
++---------+
+```
+
+После выполнения `dvc repro` команда `dvc status` сообщает:
+
+```text
+Data and pipelines are up to date.
+```
 
 ## Проверка двух версий
 
@@ -34,11 +60,11 @@ Remote называется `localstorage` и указывает на сосед
 
 ```bash
 git switch --detach data-v1
-uv run dvc pull
+uv run dvc pull --force
 uv run dvc status
 
 git switch --detach data-v2
-uv run dvc pull
+uv run dvc pull --force
 uv run dvc status
 ```
 
@@ -46,15 +72,29 @@ uv run dvc status
 
 ## Проверка восстановления из remote
 
-Для проверки без уже заполненного DVC cache используется временный пустой cache:
+Проверка выполнена с новым пустым локальным DVC cache. После переключения на каждый тег `dvc pull --force` скачал недостающий подготовленный файл из `localstorage`, а `dvc status` подтвердил актуальность pipeline.
+
+| Тег | Результат `dvc pull` | Строк в raw | Строк в prepared | `dvc status` |
+|---|---|---:|---:|---|
+| `data-v1` | 1 file modified | 1 599 | 1 599 | up to date |
+| `data-v2` | 1 file fetched and 1 file modified | 1 599 | 1 359 | up to date |
+
+Команды для повторения этой проверки:
 
 ```bash
 uv run dvc cache dir --local /tmp/dvc-hw2-empty-cache
-uv run dvc pull
+git switch --detach data-v1
+uv run dvc pull --force
 uv run dvc status
+
+git switch --detach data-v2
+uv run dvc pull --force
+uv run dvc status
+
+git switch main
 uv run dvc cache dir --local --unset
 ```
 
 ## Скриншоты
 
-Приложите 2–4 скриншота терминала, показывающие `dvc dag`, список remote и `dvc status`, а также восстановление обеих версий. Текстовые выводы команд сохранены выше в отчете; скриншоты добавляются после выполнения этих шагов в пользовательском терминале.
+Текстовые выводы `dvc dag`, `dvc remote list`, `dvc status` и результаты восстановления обеих версий приведены выше. При необходимости визуального подтверждения эти команды можно выполнить в терминале и сохранить скриншоты в `reports/screenshots/`.
