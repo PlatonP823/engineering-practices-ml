@@ -13,7 +13,7 @@ stages:
       md5: 2daeecee174368f8a33b82c8cccae3a5
       size: 84199
   prepare:
-    cmd: uv run python -m src.prepare_data --remove-duplicates false
+    cmd: uv run python -m src.prepare_data --remove-duplicates true
     deps:
     - path: data/raw/winequality-red.csv
       hash: md5
@@ -25,9 +25,9 @@ stages:
       size: 1729
     params:
       params.yaml:
-        prepare.remove_duplicates: false
+        prepare.remove_duplicates: true
     outs:
     - path: data/processed/winequality-red.csv
       hash: md5
-      md5: 774cf0c6ffd1e6abdf31ad9a06dbaa81
-      size: 84143
+      md5: 4f4e4a89f0819e4217506f981f5a3ed7
+      size: 71509
