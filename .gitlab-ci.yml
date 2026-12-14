@@ -1,0 +1,33 @@
+stages:
+  - lint
+  - test
+  - smoke
+
+default:
+  image: python:3.11-slim
+  before_script:
+    - python -m pip install --no-cache-dir uv
+    - uv sync --locked --all-groups
+
+lint:
+  stage: lint
+  script:
+    - make lint
+
+test:
+  stage: test
+  script:
+    - make test
+
+smoke-train:
+  stage: smoke
+  needs:
+    - lint
+    - test
+  script:
+    - make smoke-train
+  artifacts:
+    when: always
+    paths:
+      - artifacts/ci/metrics.json
+    expire_in: 30 days

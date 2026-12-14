@@ -7,3 +7,6 @@ data/raw/*
 artifacts/*
 !artifacts/.gitkeep
 .pre-commit-cache/
+.pytest_cache/
+mlruns/
+mlflow.db*

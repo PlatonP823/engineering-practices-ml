@@ -35,6 +35,48 @@ uv run dvc status
 DVC remote `localstorage` настроен в `.dvc/config` как локальный соседний каталог. Для
 нового клона сначала выполните `uv run dvc pull`, затем при необходимости `uv run dvc repro`.
 
+## Эксперименты (ДЗ 3)
+
+Установите зависимости и подготовьте версию данных `data-v2`, затем запустите:
+
+```bash
+make experiments
+uv run mlflow ui
+```
+
+Скрипт сравнивает Ridge baseline, Ridge с другим alpha и Random Forest на одном фиксированном
+разбиении. MLflow хранит параметры, метрики, модель, тег версии данных и Git commit в локальной
+базе `mlflow.db`. Таблица результатов сохраняется в `artifacts/hw3-runs.csv`.
+
+## Воспроизводимый pipeline (ДЗ 4)
+
+```bash
+uv run dvc repro
+uv run dvc dag
+uv run dvc status
+```
+
+Настройки обучения находятся в `params.yaml`. Pipeline содержит загрузку и подготовку данных,
+обучение в `artifacts/model.joblib` и оценку в `artifacts/metrics.json`. Повторный запуск без
+изменений использует DVC cache; изменение `model.alpha` перезапускает обучение и оценку.
+
+## GitLab CI и реестр модели (ДЗ 5)
+
+GitLab pipeline выполняет те же команды, что и локально: `make lint`, `make test` и
+`make smoke-train`. В Settings → CI/CD → Variables проекта задайте masked variable
+`MLFLOW_TRACKING_TOKEN` с GitLab access token scope `api` и variable `MLFLOW_TRACKING_URI`
+формата `https://gitlab.com/api/v4/projects/<project-id>/ml/mlflow`. Скрипт smoke-train
+создает связанный с CI job run, сохраняет `metrics.json` как job artifact и при первом запуске
+создает в GitLab Model registry модель `wine-quality-ridge` версии `0.1.0`.
+
+Локальная проверка CI-команд:
+
+```bash
+make lint
+make test
+make smoke-train
+```
+
 Загрузчик сохраняет проверенный CSV в `data/raw/`. Обучение делит данные на train/test
 (80/20, `random_state=42`), обучает Ridge-регрессию с масштабированием признаков и
 сохраняет `artifacts/model.pkl` и `artifacts/metrics.json`. Метрики: MAE, RMSE и R².
