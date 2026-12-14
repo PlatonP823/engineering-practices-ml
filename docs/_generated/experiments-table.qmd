@@ -1,0 +1,5 @@
+| Run | Модель и параметры | MAE | RMSE | R² |
+|---|---|---:|---:|---:|
+| `random_forest_depth_8` | Random Forest (depth=8); `n_estimators=300, max_depth=8, min_samples_leaf=2` | 0.4656 | 0.6157 | 0.4648 |
+| `baseline_ridge_alpha_1` | Ridge baseline (alpha=1.0); `alpha=1.0` | 0.5041 | 0.6564 | 0.3918 |
+| `ridge_alpha_0_1` | Ridge (alpha=0.1); `alpha=0.1` | 0.5041 | 0.6565 | 0.3916 |
