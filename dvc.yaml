@@ -10,8 +10,43 @@ stages:
     cmd: uv run python -m src.prepare_data --remove-duplicates ${prepare.remove_duplicates}
     deps:
       - data/raw/winequality-red.csv
+      - pyproject.toml
+      - uv.lock
       - src/prepare_data.py
     params:
       - prepare.remove_duplicates
     outs:
       - data/processed/winequality-red.csv
+
+  train:
+    cmd: >-
+      uv run python -m src.train
+      --model ${model.name}
+      --alpha ${model.alpha}
+      --test-size ${model.test_size}
+      --random-state ${model.random_state}
+    deps:
+      - data/processed/winequality-red.csv
+      - pyproject.toml
+      - uv.lock
+      - src/modeling.py
+      - src/train.py
+    params:
+      - model.name
+      - model.alpha
+      - model.test_size
+      - model.random_state
+    outs:
+      - artifacts/model.joblib
+
+  evaluate:
+    cmd: uv run python -m src.evaluate
+    deps:
+      - data/processed/winequality-red.csv
+      - artifacts/model.joblib
+      - pyproject.toml
+      - uv.lock
+      - src/evaluate.py
+      - src/modeling.py
+    metrics:
+      - artifacts/metrics.json

@@ -1,70 +1,68 @@
-"""Train a deterministic baseline and save its model and metrics."""
+"""Train the DVC-selected model and save a reproducible estimator artifact."""
 
 from __future__ import annotations
 
-import json
+import argparse
 from pathlib import Path
+from typing import Any
 
 import joblib
-import pandas as pd
-from sklearn.compose import ColumnTransformer
-from sklearn.impute import SimpleImputer
-from sklearn.linear_model import Ridge
-from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
 
-DATA_PATH = Path("data/raw/winequality-red.csv")
-MODEL_PATH = Path("artifacts/model.pkl")
-METRICS_PATH = Path("artifacts/metrics.json")
-TARGET = "quality"
+from src.modeling import (
+    DEFAULT_DATA_PATH,
+    DEFAULT_MODEL_PATH,
+    fit_on_training_split,
+    load_dataset,
+)
 
 
-def train(data_path: Path = DATA_PATH) -> dict[str, float | int | str]:
-    """Train Ridge regression on a fixed holdout split and persist outputs."""
-    if not data_path.is_file():
-        raise FileNotFoundError(f"Dataset not found at {data_path}; run src.get_data first")
-    frame = pd.read_csv(data_path, sep=";")
-    if TARGET not in frame or len(frame) < 20:
-        raise ValueError("Dataset must contain a quality target and at least 20 rows")
-    X, y = frame.drop(columns=TARGET), frame[TARGET]
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
-    numeric = X.select_dtypes(include="number").columns.tolist()
-    prep = ColumnTransformer(
-        [
-            (
-                "numeric",
-                Pipeline(
-                    [("impute", SimpleImputer(strategy="median")), ("scale", StandardScaler())]
-                ),
-                numeric,
-            )
-        ],
-        remainder="drop",
-    )
-    model = Pipeline([("prepare", prep), ("regressor", Ridge(alpha=1.0))])
-    model.fit(X_train, y_train)
-    predictions = model.predict(X_test)
-    metrics: dict[str, float | int | str] = {
-        "dataset": "UCI Wine Quality (red)",
-        "target": TARGET,
-        "rows": int(len(frame)),
-        "features": int(X.shape[1]),
-        "test_size": 0.2,
-        "random_state": 42,
-        "model": "Ridge(alpha=1.0)",
-        "mae": float(mean_absolute_error(y_test, predictions)),
-        "rmse": float(mean_squared_error(y_test, predictions) ** 0.5),
-        "r2": float(r2_score(y_test, predictions)),
+def train(
+    data_path: Path = DEFAULT_DATA_PATH,
+    model_name: str = "ridge",
+    model_params: dict[str, Any] | None = None,
+    test_size: float = 0.2,
+    random_state: int = 42,
+    output_path: Path = DEFAULT_MODEL_PATH,
+) -> dict[str, Any]:
+    """Fit the configured model and persist the model plus its lineage metadata."""
+    frame = load_dataset(data_path)
+    estimator = fit_on_training_split(frame, model_name, model_params, test_size, random_state)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "estimator": estimator,
+        "model_name": model_name,
+        "model_params": model_params or {},
+        "test_size": test_size,
+        "random_state": random_state,
+        "rows": len(frame),
+        "features": frame.shape[1] - 1,
     }
-    MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump(model, MODEL_PATH)
-    METRICS_PATH.write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps(metrics, indent=2))
-    print(f"Saved model to {MODEL_PATH} and metrics to {METRICS_PATH}")
-    return metrics
+    joblib.dump(payload, output_path)
+    print(f"Saved {model_name} model fitted on {len(frame)} rows to {output_path}")
+    return payload
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, default=DEFAULT_DATA_PATH)
+    parser.add_argument("--model", choices=("ridge", "random_forest"), default="ridge")
+    parser.add_argument("--alpha", type=float, default=1.0)
+    parser.add_argument("--n-estimators", type=int, default=300)
+    parser.add_argument("--max-depth", type=int, default=8)
+    parser.add_argument("--min-samples-leaf", type=int, default=2)
+    parser.add_argument("--test-size", type=float, default=0.2)
+    parser.add_argument("--random-state", type=int, default=42)
+    parser.add_argument("--output", type=Path, default=DEFAULT_MODEL_PATH)
+    args = parser.parse_args()
+    params = {
+        "alpha": args.alpha,
+        "n_estimators": args.n_estimators,
+        "max_depth": args.max_depth,
+        "min_samples_leaf": args.min_samples_leaf,
+        "random_state": args.random_state,
+    }
+    train(args.data, args.model, params, args.test_size, args.random_state, args.output)
 
 
 if __name__ == "__main__":
-    train()
+    main()

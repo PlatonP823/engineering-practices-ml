@@ -19,10 +19,18 @@ stages:
       hash: md5
       md5: 2daeecee174368f8a33b82c8cccae3a5
       size: 84199
+    - path: pyproject.toml
+      hash: md5
+      md5: 12c3605a812157a54fbc9d0057e7c0a2
+      size: 648
     - path: src/prepare_data.py
       hash: md5
       md5: 5bad2ea19817d501b4cdd47fc088279a
       size: 1729
+    - path: uv.lock
+      hash: md5
+      md5: 17d624c79dbdc4164294ea6416da6490
+      size: 904987
     params:
       params.yaml:
         prepare.remove_duplicates: true
@@ -31,3 +39,70 @@ stages:
       hash: md5
       md5: 4f4e4a89f0819e4217506f981f5a3ed7
       size: 71509
+  train:
+    cmd: uv run python -m src.train --model ridge --alpha 1.0 --test-size 0.2 
+      --random-state 42
+    deps:
+    - path: data/processed/winequality-red.csv
+      hash: md5
+      md5: 4f4e4a89f0819e4217506f981f5a3ed7
+      size: 71509
+    - path: pyproject.toml
+      hash: md5
+      md5: 12c3605a812157a54fbc9d0057e7c0a2
+      size: 648
+    - path: src/modeling.py
+      hash: md5
+      md5: b96ac6e3307fc39cca3e09843e0a6007
+      size: 4159
+    - path: src/train.py
+      hash: md5
+      md5: e54091d0f2973aafd12729778aefddd4
+      size: 2335
+    - path: uv.lock
+      hash: md5
+      md5: 17d624c79dbdc4164294ea6416da6490
+      size: 904987
+    params:
+      params.yaml:
+        model.alpha: 1.0
+        model.name: ridge
+        model.random_state: 42
+        model.test_size: 0.2
+    outs:
+    - path: artifacts/model.joblib
+      hash: md5
+      md5: 5f919be52ff381ef00a87758bf98d108
+      size: 2327
+  evaluate:
+    cmd: uv run python -m src.evaluate
+    deps:
+    - path: artifacts/model.joblib
+      hash: md5
+      md5: 5f919be52ff381ef00a87758bf98d108
+      size: 2327
+    - path: data/processed/winequality-red.csv
+      hash: md5
+      md5: 4f4e4a89f0819e4217506f981f5a3ed7
+      size: 71509
+    - path: pyproject.toml
+      hash: md5
+      md5: 12c3605a812157a54fbc9d0057e7c0a2
+      size: 648
+    - path: src/evaluate.py
+      hash: md5
+      md5: 55f1db666011681cf2297f1e42ce0ace
+      size: 1900
+    - path: src/modeling.py
+      hash: md5
+      md5: b96ac6e3307fc39cca3e09843e0a6007
+      size: 4159
+    - path: uv.lock
+      hash: md5
+      md5: 17d624c79dbdc4164294ea6416da6490
+      size: 904987
+    outs:
+    - path: artifacts/metrics.json
+      hash: md5
+      md5: 8986888328521297c7be4bb57d7fa3e1
+      size: 345

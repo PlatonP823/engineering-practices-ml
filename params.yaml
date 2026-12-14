@@ -1,3 +1,8 @@
 prepare:
-  # Set true in data-v2 to publish the deduplicated prepared dataset.
   remove_duplicates: true
+
+model:
+  name: ridge
+  alpha: 1.0
+  test_size: 0.2
+  random_state: 42
