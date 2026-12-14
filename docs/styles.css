@@ -1,0 +1,26 @@
+:root {
+  --bs-primary: #177e89;
+  --bs-link-color: #126a78;
+}
+
+body {
+  color: #233044;
+}
+
+.navbar {
+  box-shadow: 0 2px 16px rgb(24 43 68 / 8%);
+}
+
+.quarto-title-block .quarto-title-banner {
+  background: linear-gradient(120deg, #e6f4f3, #f3f6fb);
+}
+
+main.content {
+  max-width: 900px;
+}
+
+img#fig-rmse {
+  border: 1px solid #e0e7ef;
+  border-radius: 1rem;
+  padding: 0.5rem;
+}

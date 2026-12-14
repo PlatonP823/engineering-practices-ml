@@ -1,0 +1,30 @@
+project:
+  type: website
+  output-dir: site
+  pre-render: python3 _generate_results.py
+
+website:
+  title: "Wine Quality ML"
+  description: "Reproducible ML project for the UCI Wine Quality dataset"
+  site-url: "https://platonp823.github.io/engineering-practices-ml/"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Проект
+      - href: setup.qmd
+        text: Установка и запуск
+      - href: results.qmd
+        text: Результаты
+    right:
+      - icon: github
+        href: https://github.com/PlatonP823/engineering-practices-ml
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    lang: ru
+    css: styles.css
+
+execute:
+  freeze: auto

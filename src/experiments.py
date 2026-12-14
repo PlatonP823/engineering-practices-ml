@@ -16,6 +16,7 @@ from src.modeling import DEFAULT_DATA_PATH, evaluate_estimator, fit_on_training_
 
 EXPERIMENT_NAME = "wine-quality-homework-3"
 RUNS_PATH = Path("artifacts/hw3-runs.csv")
+DOCS_RUNS_PATH = Path("docs/data/experiments.csv")
 RUN_SPECS: list[dict[str, Any]] = [
     {"name": "baseline_ridge_alpha_1", "model": "ridge", "params": {"alpha": 1.0}},
     {"name": "ridge_alpha_0_1", "model": "ridge", "params": {"alpha": 0.1}},
@@ -90,8 +91,13 @@ def run_experiments(data_path: Path = DEFAULT_DATA_PATH) -> pd.DataFrame:
     result = pd.DataFrame(rows).sort_values("rmse", ignore_index=True)
     RUNS_PATH.parent.mkdir(parents=True, exist_ok=True)
     result.to_csv(RUNS_PATH, index=False)
+    DOCS_RUNS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    result[["run_name", "model", "params", "mae", "rmse", "r2"]].to_csv(
+        DOCS_RUNS_PATH, index=False, float_format="%.6f"
+    )
     print(result.to_string(index=False))
     print(f"Saved comparison table to {RUNS_PATH}")
+    print(f"Saved documentation data to {DOCS_RUNS_PATH}")
     return result
 
 

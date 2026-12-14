@@ -1,4 +1,4 @@
-.PHONY: lint test data experiments smoke-train pipeline
+.PHONY: lint test data experiments smoke-train pipeline docs
 
 lint:
 	uv run ruff check src tests
@@ -18,3 +18,6 @@ smoke-train: data
 
 pipeline:
 	uv run dvc repro
+
+docs:
+	quarto render docs

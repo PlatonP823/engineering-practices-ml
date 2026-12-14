@@ -10,3 +10,4 @@ artifacts/*
 .pytest_cache/
 mlruns/
 mlflow.db*
+docs/site/
